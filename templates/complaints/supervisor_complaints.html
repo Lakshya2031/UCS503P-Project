@@ -26,6 +26,10 @@
     }
 
     .complaint-id {
+        background-color: white;
+        border: 1px solid #c3cedb;
+        border-radius: 6px;
+        padding: 2px 9px;
         color: #12355b;
         font-weight: 600;
         font-size: 18px;
@@ -105,6 +109,15 @@
                     {{ complaint.category.name }}
                 </p>
 
+                <p>
+                    <strong>Department:</strong>
+                    {% if complaint.department %}
+                        {{ complaint.department.name }}
+                    {% else %}
+                        Not assigned yet
+                    {% endif %}
+                </p>
+
 
                 <p>
                     <strong>Description:</strong>
@@ -176,6 +189,13 @@
             class="btn btn-outline-secondary"
         >
             Back to Dashboard
+        </a>
+
+        <a
+            href="{% url 'complaints:supervisor_pending_assignment' %}"
+            class="btn btn-primary ms-2"
+        >
+            Inspector Assignment
         </a>
 
     </div>

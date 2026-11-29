@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .assignments-card {
+        max-width: 1100px;
+        margin: 30px auto;
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border-top: 4px solid #ff9933;
+    }
+
+    .page-title {
+        color: #12355b;
+        font-weight: 600;
+    }
+
+    .section-title {
+        color: #12355b;
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 25px;
+        margin-bottom: 15px;
+    }
+
+    .complaint-item {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .complaint-id {
+        background-color: white;
+        border: 1px solid #c3cedb;
+        border-radius: 6px;
+        padding: 2px 9px;
+        color: #12355b;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .status-badge {
+        background-color: #fff3cd;
+        color: #856404;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .priority-badge {
+        background-color: #e9ecef;
+        color: #333;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+</style>
+
+
+<div class="assignments-card">
+
+    <h2 class="page-title">
+        Inspector Assignment
+    </h2>
+
+    <p class="text-muted">
+        Assign each reviewed complaint to an Inspector from
+        its routed department.
+    </p>
+
+    <hr>
+
+
+    <!-- ==================================
+         AWAITING ASSIGNMENT
+         ================================== -->
+
+    <div class="section-title">
+        Awaiting Inspector Assignment
+    </div>
+
+    {% if pending_complaints %}
+
+        {% for complaint in pending_complaints %}
+
+            <div class="complaint-item">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="complaint-id">
+                        <a
+                            href="{% url 'complaints:supervisor_complaint_detail' complaint.id %}"
+                            class="text-decoration-none"
+                        >
+                            Complaint #{{ complaint.id }}
+                        </a>
+                    </div>
+
+                    <div>
+
+                        <span class="status-badge">
+                            {{ complaint.get_status_display }}
+                        </span>
+
+                        <span class="priority-badge ms-2">
+                            {{ complaint.get_priority_display }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ complaint.category.name }}
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    {{ complaint.department.name }}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    {{ complaint.description }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ complaint.location.address }}
+                </p>
+
+                <p>
+                    <strong>Reported On:</strong>
+                    {{ complaint.created_at|date:"d M Y, h:i A" }}
+                </p>
+
+
+                <a
+                    href="{% url 'complaints:supervisor_assign_inspector' complaint.id %}"
+                    class="btn btn-primary"
+                >
+                    Assign Inspector
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p class="text-muted">
+            No complaints are waiting for Inspector assignment.
+        </p>
+
+    {% endif %}
+
+
+    <!-- ==================================
+         ALREADY ASSIGNED
+         ================================== -->
+
+    <div class="section-title">
+        Currently Assigned
+    </div>
+
+    {% if assigned_complaints %}
+
+        {% for complaint in assigned_complaints %}
+
+            <div class="complaint-item">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="complaint-id">
+                        <a
+                            href="{% url 'complaints:supervisor_complaint_detail' complaint.id %}"
+                            class="text-decoration-none"
+                        >
+                            Complaint #{{ complaint.id }}
+                        </a>
+                    </div>
+
+                    <div>
+
+                        <span class="status-badge">
+                            {{ complaint.get_status_display }}
+                        </span>
+
+                        <span class="priority-badge ms-2">
+                            {{ complaint.get_priority_display }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ complaint.category.name }}
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    {{ complaint.department.name }}
+                </p>
+
+                {% with assignment=complaint.active_assignment %}
+
+                    {% if assignment %}
+
+                        <p>
+                            <strong>Inspector:</strong>
+                            {{ assignment.inspector.username }}
+                        </p>
+
+                        <p>
+                            <strong>Assigned On:</strong>
+                            {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                        </p>
+
+                    {% endif %}
+
+                {% endwith %}
+
+
+                <a
+                    href="{% url 'complaints:supervisor_assign_inspector' complaint.id %}"
+                    class="btn btn-outline-primary"
+                >
+                    Reassign Inspector
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p class="text-muted">
+            No complaints are currently assigned to an Inspector.
+        </p>
+
+    {% endif %}
+
+    <div class="section-title">
+        Worker-Completed Complaints Awaiting Final Review
+    </div>
+
+    {% if final_review_complaints %}
+        {% for complaint in final_review_complaints %}
+            <div class="complaint-item">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="complaint-id">
+                        <a
+                            href="{% url 'complaints:supervisor_complaint_detail' complaint.id %}"
+                            class="text-decoration-none"
+                        >
+                            Complaint #{{ complaint.id }}
+                        </a>
+                    </div>
+                    <span class="status-badge">{{ complaint.get_status_display }}</span>
+                </div>
+
+                <p><strong>Category:</strong> {{ complaint.category.name }}</p>
+                <p><strong>Department:</strong> {{ complaint.department.name }}</p>
+
+                {% with assignment=complaint.active_worker_assignment %}
+                    {% if assignment %}
+                        <p><strong>Worker:</strong> {{ assignment.worker.username }}</p>
+                        {% with submission=assignment.submissions.first %}
+                            {% if submission %}
+                                <p><strong>Work report:</strong> {{ submission.report }}</p>
+                                <a href="{{ submission.evidence.url }}" target="_blank" rel="noopener">
+                                    View Inspector-approved worker evidence
+                                </a>
+                            {% endif %}
+                        {% endwith %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="mt-3">
+                    <a
+                        href="{% url 'complaints:supervisor_close_complaint' complaint.id %}"
+                        class="btn btn-success"
+                    >
+                        Review and Close
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted">
+            No worker-completed complaints are awaiting final review.
+        </p>
+    {% endif %}
+
+
+    <div class="mt-4">
+
+        <a
+            href="{% url 'accounts:dashboard' %}"
+            class="btn btn-outline-secondary"
+        >
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

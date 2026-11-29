@@ -2,59 +2,56 @@
 
 {% block content %}
 
-<div class="row justify-content-center">
+<div class="page-shell page-shell-narrow">
 
-    <div class="col-md-7">
+    <div class="page-header">
+        <span class="page-banner-eyebrow">Account services</span>
+        <h1>My Profile</h1>
+        <p>Review your account details and keep your contact information current.</p>
+    </div>
 
-        <div class="card shadow">
+    <section class="portal-card">
 
-            <div class="card-body">
+        <div class="info-grid">
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <span class="info-value info-value-strong">{{ user.username }}</span>
+            </div>
 
-                <h2>
-                    My Profile
-                </h2>
-
-                <hr>
-
-                <p>
-                    <strong>Username:</strong>
-                    {{ user.username }}
-                </p>
-
-                <p>
-
-                    <strong>Role:</strong>
-
+            <div class="info-row">
+                <span class="info-label">Role</span>
+                <span class="info-value">
                     {% if user.role %}
                         {{ user.role.name }}
                     {% else %}
                         Not assigned
                     {% endif %}
-
-                </p>
-
-                <hr>
-
-                <form method="POST">
-
-                    {% csrf_token %}
-
-                    {{ form.as_p }}
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                    >
-                        Update Profile
-                    </button>
-
-                </form>
-
+                </span>
             </div>
-
         </div>
 
-    </div>
+        <div class="card-section">
+            <h2 class="section-title">Update contact details</h2>
+
+            <form method="POST" class="portal-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="form-actions">
+                    <button type="submit" class="portal-btn portal-btn-primary">
+                        Update Profile
+                    </button>
+                    <a href="{% url 'accounts:dashboard' %}" class="portal-btn portal-btn-outline">
+                        Return to dashboard
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+    </section>
 
 </div>
 

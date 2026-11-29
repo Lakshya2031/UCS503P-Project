@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from apps.complaints.models import Department
+
 
 class Role(models.Model):
     """
@@ -44,6 +46,14 @@ class User(AbstractUser):
 
     role = models.ForeignKey(
         Role,
+        on_delete=models.PROTECT,
+        related_name="users",
+        null=True,
+        blank=True,
+    )
+
+    department = models.ForeignKey(
+        Department,
         on_delete=models.PROTECT,
         related_name="users",
         null=True,

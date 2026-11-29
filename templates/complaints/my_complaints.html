@@ -26,6 +26,10 @@
     }
 
     .complaint-id {
+        background-color: white;
+        border: 1px solid #c3cedb;
+        border-radius: 6px;
+        padding: 2px 9px;
         color: #12355b;
         font-weight: 600;
         font-size: 18px;
@@ -105,10 +109,33 @@
                 {% if complaint.media %}
                     <p>
                         <strong>Evidence:</strong>
-                        <a href="{{ complaint.media.url }}" target="_blank">
+                        <a href="{{ complaint.media.url }}" target="_blank" rel="noopener">
                             View uploaded file
                         </a>
                     </p>
+                {% endif %}
+
+                {% if complaint.approved_work_submission %}
+                    <div class="alert alert-success">
+                        <strong>Inspector-approved completion evidence</strong>
+                        <p class="mb-2">
+                            {{ complaint.approved_work_submission.report }}
+                        </p>
+                        <a
+                            href="{{ complaint.approved_work_submission.evidence.url }}"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            View approved worker evidence
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if complaint.status == "closed" and complaint.resolution_message %}
+                    <div class="alert alert-success mb-0">
+                        <strong>Your complaint has been resolved.</strong>
+                        <p class="mb-0">{{ complaint.resolution_message }}</p>
+                    </div>
                 {% endif %}
 
             </div>

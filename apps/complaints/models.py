@@ -155,6 +155,14 @@ class Complaint(models.Model):
         blank=True,
     )
 
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="complaints",
+    )
+
     location = models.ForeignKey(
         Location,
         on_delete=models.PROTECT,
@@ -166,6 +174,15 @@ class Complaint(models.Model):
         upload_to="complaints/",
         blank=True,
         null=True,
+    )
+
+    resolution_message = models.TextField(
+        blank=True,
+    )
+
+    resolved_at = models.DateTimeField(
+        null=True,
+        blank=True,
     )
 
     status = models.CharField(
@@ -190,3 +207,57 @@ class Complaint(models.Model):
 
     def __str__(self):
         return f"Complaint #{self.pk}"
+
+    @property
+    def active_assignment(self):
+        """
+        The currently active Inspector assignment, if any.
+        """
+
+        return self.assignments.filter(
+            is_active=True
+        ).first()
+
+    @property
+    def active_worker_assignment(self):
+        return self.worker_assignments.filter(
+            is_active=True
+        ).first()
+
+
+class ComplaintAssignment(models.Model):
+
+    complaint = models.ForeignKey(
+        Complaint,
+        on_delete=models.CASCADE,
+        related_name="assignments",
+    )
+
+    inspector = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="assigned_complaints",
+    )
+
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="complaint_assignments_made",
+    )
+
+    assigned_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+    )
+
+    class Meta:
+        ordering = ["-assigned_at"]
+
+    def __str__(self):
+        return (
+            f"Complaint #{self.complaint.id} "
+            f"→ {self.inspector.username}"
+        )

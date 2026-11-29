@@ -14,13 +14,13 @@ ROLES = [
     {
         "name": "Supervisor",
         "description": (
-            "Reviews complaints and assigns technicians."
+            "Reviews complaints and assigns Inspectors."
         ),
     },
     {
-        "name": "Technician",
+        "name": "Worker",
         "description": (
-            "Performs field repairs and updates work orders."
+            "Completes assigned field work and submits evidence."
         ),
     },
     {

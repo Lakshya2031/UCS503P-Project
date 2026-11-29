@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card mx-auto" style="max-width: 850px;">
+        <div class="card-body">
+            <h2 class="h4">Final Review — Complaint #{{ complaint.id }}</h2>
+            <p><strong>Category:</strong> {{ complaint.category.name }}</p>
+            <p><strong>Description:</strong> {{ complaint.description }}</p>
+
+            {% if latest_work_submission %}
+                <hr>
+                <h3 class="h5">Inspector-approved work</h3>
+                <p><strong>Worker report:</strong> {{ latest_work_submission.report }}</p>
+                <p>
+                    <strong>Inspector-approved evidence:</strong>
+                    <a href="{{ latest_work_submission.evidence.url }}" target="_blank" rel="noopener">
+                        View approved worker evidence
+                    </a>
+                </p>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label
+                        class="form-label"
+                        for="{{ form.resolution_message.id_for_label }}"
+                    >
+                        Resolution message for the citizen
+                    </label>
+                    {{ form.resolution_message }}
+                    {{ form.resolution_message.errors }}
+                </div>
+                <button type="submit" class="btn btn-success">
+                    Confirm Resolution and Close
+                </button>
+                <a
+                    href="{% url 'complaints:supervisor_complaint_detail' complaint.id %}"
+                    class="btn btn-outline-secondary"
+                >
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

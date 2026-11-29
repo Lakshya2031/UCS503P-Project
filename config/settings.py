@@ -188,6 +188,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
 
+# All complaints are received and routed by this central supervisor.
+CENTRAL_SUPERVISOR_USERNAME = "supervisior"
+
 
 # ---------------------------------------------------------
 # AUTHENTICATION REDIRECTS

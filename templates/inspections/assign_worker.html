@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card mx-auto" style="max-width: 760px;">
+        <div class="card-body">
+            <h2 class="h4">Assign a Worker to Complaint #{{ complaint.id }}</h2>
+            <p class="text-muted">
+                Workers are limited to the department selected by the Supervisor:
+                <strong>
+                    {% if complaint.department %}
+                        {{ complaint.department.name }}
+                    {% elif complaint.category %}
+                        {{ complaint.category.department.name }}
+                    {% else %}
+                        Not assigned
+                    {% endif %}
+                </strong>
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.worker.id_for_label }}">
+                        Worker
+                    </label>
+                    {{ form.worker }}
+                    {{ form.worker.errors }}
+                </div>
+
+                {% if not form.worker.field.queryset %}
+                    <p class="text-warning">
+                        No active Workers are available in this department.
+                    </p>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary">
+                    Assign Worker
+                </button>
+                <a
+                    href="{% url 'inspections:inspector_complaint_detail' complaint.id %}"
+                    class="btn btn-outline-secondary"
+                >
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,44 +1,127 @@
 
 {% extends "base.html" %}
 
-{% load static %}
+{% block title %}Register | Public Infrastructure Portal{% endblock %}
 
 {% block content %}
 
-<div class="registration-page">
+<div class="auth-page auth-page-split">
 
-    <div class="registration-overlay"></div>
 
-    <div class="registration-container">
+    <!-- ============ Imagery panel ============ -->
 
-        <div class="registration-card">
+    <aside class="auth-visual" aria-labelledby="auth-visual-heading">
+
+        <div class="auth-visual-content">
+
+            <span class="auth-visual-eyebrow">
+                Citizen Registration
+            </span>
+
+            <h2 id="auth-visual-heading">
+                Create a citizen account to raise and follow
+                your complaints
+            </h2>
+
+            <p>
+                Registering lets you submit infrastructure
+                complaints, attach supporting photographs and
+                follow each complaint through review,
+                inspection and resolution.
+            </p>
+
+            <ul class="auth-visual-points">
+
+                <li>
+                    One account for all your complaints
+                </li>
+
+                <li>
+                    See the current status of every issue you
+                    report
+                </li>
+
+                <li>
+                    Inspection outcomes recorded against each
+                    complaint
+                </li>
+
+            </ul>
+
+            <p class="auth-visual-credit">
+                Photograph: India Gate, New Delhi &mdash; Yann,
+                Wikimedia Commons, CC BY-SA 3.0.
+            </p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ============ Registration form ============ -->
+
+    <div class="auth-panel">
+
+        <div class="auth-card auth-card-wide">
+
 
             <!-- Header -->
-            <div class="registration-header">
 
-                <div class="india-emblem">
-                    🇮🇳
+            <div class="auth-header">
+
+                <div class="auth-emblem">
+
+                    <svg
+                        viewBox="0 0 32 32"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M4 27V13.2L16 5l12 8.2V27h-6.5v-8.5a5.5
+                               5.5 0 0 0-11 0V27H4z"
+                            fill="currentColor"
+                        />
+                        <rect
+                            x="2"
+                            y="27.5"
+                            width="28"
+                            height="3"
+                            rx="1.5"
+                            fill="currentColor"
+                        />
+                    </svg>
+
                 </div>
 
-                <h1>Create Account</h1>
+                <h1>
+                    Create Account
+                </h1>
 
                 <p>
-                    Join our digital platform and access services across India.
+                    Register as a citizen to report public
+                    infrastructure issues.
                 </p>
 
             </div>
 
+
             <!-- Form -->
-            <form method="POST">
+
+            <form method="POST" class="portal-form">
 
                 {% csrf_token %}
 
                 {{ form.non_field_errors }}
 
+
                 <!-- Username -->
+
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="{{ form.username.id_for_label }}"
+                    >
                         Username
                     </label>
 
@@ -50,25 +133,36 @@
 
 
                 <!-- First Name + Last Name -->
+
                 <div class="form-row">
 
                     <div class="form-group">
 
-                        <label class="form-label">
+                        <label
+                            class="form-label"
+                            for="{{ form.first_name.id_for_label }}"
+                        >
                             First Name
                         </label>
 
                         {{ form.first_name }}
 
+                        {{ form.first_name.errors }}
+
                     </div>
 
                     <div class="form-group">
 
-                        <label class="form-label">
+                        <label
+                            class="form-label"
+                            for="{{ form.last_name.id_for_label }}"
+                        >
                             Last Name
                         </label>
 
                         {{ form.last_name }}
+
+                        {{ form.last_name.errors }}
 
                     </div>
 
@@ -76,9 +170,13 @@
 
 
                 <!-- Email -->
+
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="{{ form.email.id_for_label }}"
+                    >
                         Email
                     </label>
 
@@ -90,47 +188,66 @@
 
 
                 <!-- Phone -->
+
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="{{ form.phone.id_for_label }}"
+                    >
                         Phone
                     </label>
 
                     {{ form.phone }}
 
-                </div>
-
-
-                <!-- Password -->
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Password
-                    </label>
-
-                    {{ form.password1 }}
-
-                    {{ form.password1.errors }}
+                    {{ form.phone.errors }}
 
                 </div>
 
 
-                <!-- Confirm Password -->
-                <div class="form-group">
+                <!-- Password + Confirm Password -->
 
-                    <label class="form-label">
-                        Confirm Password
-                    </label>
+                <div class="form-row">
 
-                    {{ form.password2 }}
+                    <div class="form-group">
 
-                    {{ form.password2.errors }}
+                        <label
+                            class="form-label"
+                            for="{{ form.password1.id_for_label }}"
+                        >
+                            Password
+                        </label>
+
+                        {{ form.password1 }}
+
+                        {{ form.password1.errors }}
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="{{ form.password2.id_for_label }}"
+                        >
+                            Confirm Password
+                        </label>
+
+                        {{ form.password2 }}
+
+                        {{ form.password2.errors }}
+
+                    </div>
 
                 </div>
 
 
                 <!-- Register Button -->
-                <button type="submit" class="register-button">
+
+                <button
+                    type="submit"
+                    class="portal-btn portal-btn-primary portal-btn-block"
+                >
                     Create Account
                 </button>
 
@@ -138,7 +255,8 @@
 
 
             <!-- Login -->
-            <div class="login-link">
+
+            <div class="auth-alt">
 
                 Already have an account?
 

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .assign-card {
+        max-width: 850px;
+        margin: 30px auto;
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border-top: 4px solid #ff9933;
+    }
+
+    .page-title {
+        color: #12355b;
+        font-weight: 600;
+    }
+
+    .complaint-summary {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        color: #12355b;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .submit-btn {
+        background-color: #12355b;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+    }
+
+    .submit-btn:hover {
+        background-color: #0d2945;
+        color: white;
+    }
+
+    .history-table {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .history-table th {
+        color: #12355b;
+    }
+
+    .inactive-row {
+        color: #868e96;
+    }
+</style>
+
+
+<div class="assign-card">
+
+    <h2 class="page-title">
+        Assign Inspector - Complaint #{{ complaint.id }}
+    </h2>
+
+    <p class="text-muted">
+        Select an Inspector from
+        {% if complaint.department %}
+            {{ complaint.department.name }}
+        {% else %}
+            {{ complaint.category.department.name }}
+        {% endif %}
+        to inspect this complaint.
+    </p>
+
+    <hr>
+
+
+    <!-- Complaint Summary -->
+
+    <div class="section-title">
+        Complaint Summary
+    </div>
+
+    <div class="complaint-summary">
+
+        <p>
+            <strong>Citizen:</strong>
+            {{ complaint.citizen.username }}
+        </p>
+
+        <p>
+            <strong>Category:</strong>
+            {{ complaint.category.name }}
+        </p>
+
+        <p>
+            <strong>Department:</strong>
+            {% if complaint.department %}
+                {{ complaint.department.name }}
+            {% else %}
+                {{ complaint.category.department.name }}
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            {{ complaint.description }}
+        </p>
+
+        <p>
+            <strong>Priority:</strong>
+            {{ complaint.get_priority_display }}
+        </p>
+
+        <p class="mb-0">
+            <strong>Status:</strong>
+            {{ complaint.get_status_display }}
+        </p>
+
+    </div>
+
+
+    <!-- Current Assignment -->
+
+    {% with assignment=complaint.active_assignment %}
+
+        {% if assignment %}
+
+            <div class="alert alert-info">
+
+                Currently assigned to
+                <strong>{{ assignment.inspector.username }}</strong>
+                since
+                {{ assignment.assigned_at|date:"d M Y, h:i A" }}.
+                Selecting a different Inspector will reassign
+                this complaint.
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    <!-- Assignment Form -->
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="section-title">
+            Select Inspector
+        </div>
+
+        <div class="mb-3">
+
+            <label
+                class="form-label"
+                for="{{ form.inspector.id_for_label }}"
+            >
+                Inspector (
+                {% if complaint.department %}
+                    {{ complaint.department.name }}
+                {% else %}
+                    {{ complaint.category.department.name }}
+                {% endif %}
+                )
+            </label>
+
+            {{ form.inspector }}
+
+            {{ form.inspector.errors }}
+
+            {% if not form.fields.inspector.queryset %}
+
+                <div class="text-danger mt-2">
+                    No active Inspector is available in your
+                    department. Please contact the Administrator.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="d-flex justify-content-between mt-4">
+
+            <a
+                href="{% url 'complaints:supervisor_complaint_detail' complaint.id %}"
+                class="btn btn-outline-secondary"
+            >
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                class="submit-btn"
+            >
+                Assign Inspector
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- Assignment History -->
+
+    {% if assignment_history %}
+
+        <hr class="mt-4">
+
+        <div class="section-title">
+            Assignment History
+        </div>
+
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>Inspector</th>
+                    <th>Assigned By</th>
+                    <th>Assigned At</th>
+                    <th>State</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in assignment_history %}
+
+                    <tr {% if not record.is_active %}class="inactive-row"{% endif %}>
+
+                        <td>{{ record.inspector.username }}</td>
+
+                        <td>{{ record.assigned_by.username }}</td>
+
+                        <td>{{ record.assigned_at|date:"d M Y, h:i A" }}</td>
+
+                        <td>
+                            {% if record.is_active %}
+                                Active
+                            {% else %}
+                                Reassigned
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

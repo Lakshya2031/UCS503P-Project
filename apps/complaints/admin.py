@@ -3,6 +3,7 @@ from django.contrib import admin
 from .models import (
     Category,
     Complaint,
+    ComplaintAssignment,
     Department,
     Location,
 )
@@ -41,6 +42,7 @@ class ComplaintAdmin(admin.ModelAdmin):
         "id",
         "citizen",
         "category",
+        "department",
         "status",
         "priority",
         "created_at",
@@ -49,9 +51,32 @@ class ComplaintAdmin(admin.ModelAdmin):
     list_filter = (
         "status",
         "priority",
+        "department",
     )
 
     search_fields = (
         "description",
         "citizen__username",
+    )
+
+
+@admin.register(ComplaintAssignment)
+class ComplaintAssignmentAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "complaint",
+        "inspector",
+        "assigned_by",
+        "assigned_at",
+        "is_active",
+    )
+
+    list_filter = (
+        "is_active",
+        "inspector",
+    )
+
+    search_fields = (
+        "complaint__description",
+        "inspector__username",
     )

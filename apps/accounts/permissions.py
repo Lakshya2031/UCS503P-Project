@@ -1,5 +1,6 @@
 from functools import wraps
 
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 
 
@@ -57,11 +58,55 @@ def is_supervisor(user):
     )
 
 
+def central_supervisor_required(view_func):
+    """
+    Restrict complaint routing to the configured central supervisor.
+    """
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.user.is_authenticated:
+            raise PermissionDenied(
+                "Authentication required."
+            )
+
+        if not is_supervisor(request.user):
+            raise PermissionDenied(
+                "You do not have permission "
+                "to access this resource."
+            )
+
+        if (
+            request.user.username
+            != settings.CENTRAL_SUPERVISOR_USERNAME
+        ):
+            raise PermissionDenied(
+                "Only the central supervisor can route complaints."
+            )
+
+        return view_func(
+            request,
+            *args,
+            **kwargs,
+        )
+
+    return wrapper
+
+
 def is_technician(user):
     return (
         user.is_authenticated
         and user.role
         and user.role.name == "Technician"
+    )
+
+
+def is_worker(user):
+    return (
+        user.is_authenticated
+        and user.role
+        and user.role.name == "Worker"
     )
 
 

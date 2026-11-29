@@ -284,6 +284,96 @@
         </div>
 
 
+        <!-- Assignment -->
+
+        {% with assignment=complaint.active_assignment %}
+
+            {% if assignment %}
+
+                <div class="page-card">
+
+                    <div class="section-title">
+                        Assignment
+                    </div>
+
+                    <div class="info-row">
+
+                        <span class="info-label">
+                            Assigned By:
+                        </span>
+
+                        <span class="info-value">
+                            {{ assignment.assigned_by.username }}
+                        </span>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <span class="info-label">
+                            Assigned On:
+                        </span>
+
+                        <span class="info-value">
+                            {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+        {% if worker_assignment %}
+
+            <div class="page-card">
+
+                <div class="section-title">
+                    Worker Assignment
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Worker:</span>
+                    <span class="info-value">{{ worker_assignment.worker.username }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Assigned On:</span>
+                    <span class="info-value">
+                        {{ worker_assignment.assigned_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+
+                {% if latest_work_submission %}
+                    <div class="info-row">
+                        <span class="info-label">Worker Report:</span>
+                        <span class="info-value">{{ latest_work_submission.report }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Evidence:</span>
+                        <a href="{{ latest_work_submission.evidence.url }}" target="_blank">
+                            View worker evidence
+                        </a>
+                    </div>
+
+                    {% if latest_work_submission.inspector_feedback %}
+                        <div class="info-row">
+                            <span class="info-label">Inspector Feedback:</span>
+                            <span class="info-value">
+                                {{ latest_work_submission.inspector_feedback }}
+                            </span>
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
         <!-- Citizen Evidence -->
 
         {% if complaint.media %}
@@ -314,12 +404,46 @@
 
         <div class="page-card">
 
-            <a
-                href="{% url 'inspections:perform_inspection' complaint.id %}"
-                class="action-btn"
-            >
-                Perform Inspection
-            </a>
+            {% if can_inspect %}
+
+                <a
+                    href="{% url 'inspections:perform_inspection' complaint.id %}"
+                    class="action-btn"
+                >
+                    Perform Inspection
+                </a>
+
+            {% elif can_assign_worker %}
+
+                <a
+                    href="{% url 'inspections:assign_worker' complaint.id %}"
+                    class="action-btn"
+                >
+                    Assign Worker
+                </a>
+
+            {% elif complaint.status == "completed" %}
+
+                <a
+                    href="{% url 'inspections:review_work' complaint.id %}"
+                    class="action-btn"
+                >
+                    Review Worker Submission
+                </a>
+
+            {% elif complaint.status == "final_inspection" %}
+
+                <p class="info-value">
+                    Worker submission approved and sent to the Supervisor.
+                </p>
+
+            {% else %}
+
+                <p class="info-value">
+                    The complaint is currently {{ complaint.get_status_display|lower }}.
+                </p>
+
+            {% endif %}
 
             <a
                 href="{% url 'inspections:inspector_complaints' %}"

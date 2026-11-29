@@ -124,6 +124,13 @@
         font-weight: 500;
     }
 
+    .list-section-title {
+        color: #12355b;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 25px 0 15px;
+    }
+
 </style>
 
 
@@ -134,20 +141,28 @@
         <div class="page-header">
 
             <h2>
-                Inspector Complaints
+                My Assigned Complaints
             </h2>
 
             <p>
-                Review complaints forwarded by the Supervisor
-                for inspection.
+                Inspect the complaints assigned to you by your
+                Department Supervisor.
             </p>
 
         </div>
 
 
-        {% if complaints %}
+        <!-- ==================================
+             PENDING INSPECTION
+             ================================== -->
 
-            {% for complaint in complaints %}
+        <div class="list-section-title">
+            Pending Inspection
+        </div>
+
+        {% if pending_complaints %}
+
+            {% for complaint in pending_complaints %}
 
                 <div class="complaint-card">
 
@@ -191,6 +206,21 @@
                             </span>
                         </p>
 
+                        {% with assignment=complaint.active_assignment %}
+
+                            {% if assignment %}
+
+                                <p>
+                                    <strong>Assigned By:</strong>
+                                    {{ assignment.assigned_by.username }}
+                                    on
+                                    {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                                </p>
+
+                            {% endif %}
+
+                        {% endwith %}
+
                         <p>
                             <strong>Submitted:</strong>
                             {{ complaint.created_at|date:"d M Y, h:i A" }}
@@ -215,15 +245,60 @@
             <div class="empty-card">
 
                 <h4>
-                    No Complaints Available
+                    No Complaints Assigned
                 </h4>
 
                 <p>
-                    There are currently no complaints
-                    waiting for inspection.
+                    You currently have no complaints waiting
+                    for inspection.
                 </p>
 
             </div>
+
+        {% endif %}
+
+
+        <!-- ==================================
+             ALREADY INSPECTED
+             ================================== -->
+
+        {% if inspected_complaints %}
+
+            <div class="list-section-title">
+                Inspection and Work Updates
+            </div>
+
+            {% for complaint in inspected_complaints %}
+
+                <div class="complaint-card">
+
+                    <a
+                        href="{% url 'inspections:inspector_complaint_detail' complaint.id %}"
+                        class="complaint-title"
+                    >
+                        Complaint #{{ complaint.id }}
+                    </a>
+
+                    <div class="complaint-info">
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ complaint.category }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+
+                            <span class="status-badge">
+                                {{ complaint.get_status_display }}
+                            </span>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
 
         {% endif %}
 

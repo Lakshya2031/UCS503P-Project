@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card mx-auto mb-3" style="max-width: 850px;">
+        <div class="card-body">
+            <h2 class="h4">Complaint #{{ complaint.id }}</h2>
+            <p><strong>Category:</strong> {{ complaint.category.name }}</p>
+            <p><strong>Location:</strong> {{ complaint.location.address }}</p>
+            <p><strong>Description:</strong> {{ complaint.description }}</p>
+            <p><strong>Department:</strong> {{ complaint.department.name }}</p>
+            <p><strong>Assigned by Inspector:</strong> {{ assignment.inspector.username }}</p>
+            <p><strong>Status:</strong> {{ complaint.get_status_display }}</p>
+
+            {% if latest_submission %}
+                <hr>
+                <h3 class="h5">Previous Submission</h3>
+                <p>{{ latest_submission.report }}</p>
+                <a href="{{ latest_submission.evidence.url }}" target="_blank">
+                    View submitted evidence
+                </a>
+                {% if latest_submission.inspector_feedback %}
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <strong>Inspector feedback:</strong>
+                        {{ latest_submission.inspector_feedback }}
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            {% if complaint.status == "work_order" or complaint.status == "rework" %}
+                <a
+                    href="{% url 'inspections:submit_work' complaint.id %}"
+                    class="btn btn-primary mt-3"
+                >
+                    {% if complaint.status == "rework" %}
+                        Resubmit Corrected Work
+                    {% else %}
+                        Submit Completed Work
+                    {% endif %}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{% url 'inspections:worker_tasks' %}" class="btn btn-outline-secondary">
+        Back to Work
+    </a>
+</div>
+{% endblock %}

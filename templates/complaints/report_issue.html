@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 
@@ -96,6 +97,22 @@
             Location
         </div>
 
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <button
+                type="button"
+                id="use-my-location"
+                class="btn btn-outline-primary"
+                data-reverse-geocode-url="{% url 'complaints:reverse_geocode' %}"
+            >
+                Use my location
+            </button>
+            <span
+                id="location-status"
+                class="text-muted"
+                role="status"
+                aria-live="polite"
+            ></span>
+        </div>
 
         <div class="mb-3">
 
@@ -184,5 +201,7 @@
     </form>
 
 </div>
+
+<script src="{% static 'js/location.js' %}"></script>
 
 {% endblock %}

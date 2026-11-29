@@ -274,8 +274,17 @@
 
                 {% elif dashboard_type == "Supervisor" %}
 
-                    Complaint review and assignment
-                    will be available here.
+                    {% if is_central_supervisor %}
+                        Central complaint review and assignment.
+                    {% else %}
+                        Complaint routing is managed by the
+                        central supervisor.
+                    {% endif %}
+
+                {% elif dashboard_type == "Worker" %}
+
+                    Complete assigned work and submit evidence
+                    for Inspector review.
 
                 {% elif dashboard_type == "Technician" %}
 
@@ -348,7 +357,7 @@
                     </a>
 
 
-                {% elif dashboard_type == "Supervisor" %}
+                {% elif dashboard_type == "Supervisor" and is_central_supervisor %}
 
                     <!-- REVIEW COMPLAINTS -->
 
@@ -368,19 +377,55 @@
                     </a>
 
 
-                    <!-- ASSIGN WORK -->
+                    <!-- ASSIGN INSPECTOR -->
+
+                    <a
+                        href="{% url 'complaints:supervisor_pending_assignment' %}"
+                        class="feature-card text-decoration-none"
+                    >
+
+                        <h4>
+                            Assign Inspector
+                        </h4>
+
+                        <p>
+                            Assign reviewed complaints to an Inspector.
+                        </p>
+
+                    </a>
+
+                {% elif dashboard_type == "Supervisor" %}
 
                     <div class="feature-card">
 
                         <h4>
-                            Assign Work
+                            Central Supervisor
                         </h4>
 
                         <p>
-                            Assign complaints to technicians.
+                            Complaint review and routing is handled by
+                            the central supervisor account.
                         </p>
 
                     </div>
+
+
+                {% elif dashboard_type == "Worker" %}
+
+                    <a
+                        href="{% url 'inspections:worker_tasks' %}"
+                        class="feature-card text-decoration-none"
+                    >
+
+                        <h4>
+                            Assigned Work
+                        </h4>
+
+                        <p>
+                            View tasks, submit evidence, and read Inspector feedback.
+                        </p>
+
+                    </a>
 
 
                 {% elif dashboard_type == "Technician" %}
@@ -450,31 +495,20 @@
 
                 {% elif dashboard_type == "Administrator" %}
 
-
-                    <div class="feature-card">
+                    <a
+                        href="{% url 'accounts:analytics' %}"
+                        class="feature-card text-decoration-none"
+                    >
 
                         <h4>
-                            User Management
+                            Complaint Analytics
                         </h4>
 
                         <p>
-                            Manage system users and roles.
+                            View monthly reports, resolution trends, and complaint status.
                         </p>
 
-                    </div>
-
-
-                    <div class="feature-card">
-
-                        <h4>
-                            System Reports
-                        </h4>
-
-                        <p>
-                            View system-level reports.
-                        </p>
-
-                    </div>
+                    </a>
 
 
                 {% endif %}

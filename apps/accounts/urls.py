@@ -32,6 +32,12 @@ urlpatterns = [
     ),
 
     path(
+        "analytics/",
+        views.analytics_view,
+        name="analytics",
+    ),
+
+    path(
         "profile/",
         views.profile_view,
         name="profile",

@@ -1,34 +1,105 @@
 
 {% extends "base.html" %}
 
+{% block title %}Login | Public Infrastructure Portal{% endblock %}
+
 {% block content %}
 
-<div class="login-page">
-
-    <!-- Background overlay -->
-    <div class="login-overlay"></div>
+<div class="auth-page auth-page-split">
 
 
-    <!-- Login container -->
-    <div class="login-container">
+    <!-- ============ Imagery panel ============ -->
 
-        <div class="login-card">
+    <aside class="auth-visual" aria-labelledby="auth-visual-heading">
+
+        <div class="auth-visual-content">
+
+            <span class="auth-visual-eyebrow">
+                Civic Issue Reporting
+            </span>
+
+            <h2 id="auth-visual-heading">
+                Report public infrastructure issues in your
+                locality
+            </h2>
+
+            <p>
+                Roads, street lighting, water supply and
+                sanitation complaints are routed to the
+                responsible department, inspected on site and
+                tracked until they are resolved.
+            </p>
+
+            <ul class="auth-visual-points">
+
+                <li>
+                    Submit a complaint with a photograph and
+                    location
+                </li>
+
+                <li>
+                    Departmental supervisors review and set
+                    priority
+                </li>
+
+                <li>
+                    Assigned inspectors verify the issue on site
+                </li>
+
+            </ul>
+
+            <p class="auth-visual-credit">
+                Photograph: India Gate, New Delhi &mdash; Yann,
+                Wikimedia Commons, CC BY-SA 3.0.
+            </p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ============ Login form ============ -->
+
+    <div class="auth-panel">
+
+        <div class="auth-card">
 
 
             <!-- Header -->
 
-            <div class="login-header">
+            <div class="auth-header">
 
-                <div class="login-emblem">
-                    🇮🇳
+                <div class="auth-emblem">
+
+                    <svg
+                        viewBox="0 0 32 32"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M4 27V13.2L16 5l12 8.2V27h-6.5v-8.5a5.5
+                               5.5 0 0 0-11 0V27H4z"
+                            fill="currentColor"
+                        />
+                        <rect
+                            x="2"
+                            y="27.5"
+                            width="28"
+                            height="3"
+                            rx="1.5"
+                            fill="currentColor"
+                        />
+                    </svg>
+
                 </div>
 
                 <h1>
-                    Welcome Back
+                    Sign In
                 </h1>
 
                 <p>
-                    Login to access the Public Infrastructure System.
+                    Access the Public Infrastructure Issue
+                    Resolution System.
                 </p>
 
             </div>
@@ -36,7 +107,7 @@
 
             <!-- Login Form -->
 
-            <form method="POST">
+            <form method="POST" class="portal-form">
 
                 {% csrf_token %}
 
@@ -47,7 +118,10 @@
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="{{ form.username.id_for_label }}"
+                    >
                         Username
                     </label>
 
@@ -62,7 +136,10 @@
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="{{ form.password.id_for_label }}"
+                    >
                         Password
                     </label>
 
@@ -77,7 +154,7 @@
 
                 <button
                     type="submit"
-                    class="login-button"
+                    class="portal-btn portal-btn-primary portal-btn-block"
                 >
                     Login
                 </button>
@@ -87,7 +164,7 @@
 
             <!-- Register Link -->
 
-            <div class="register-link">
+            <div class="auth-alt">
 
                 Don't have an account?
 

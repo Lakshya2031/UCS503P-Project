@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Analytics{% endblock %}
+
+{% block content %}
+<style>
+    .analytics-page {
+        max-width: 1100px;
+        margin: 32px auto;
+        padding: 0 20px;
+    }
+
+    .analytics-header,
+    .analytics-card,
+    .metric-card {
+        background: #fff;
+        border: 1px solid #dbe2ea;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .analytics-header {
+        padding: 24px 28px;
+        margin-bottom: 20px;
+        border-left: 5px solid #ff9933;
+    }
+
+    .analytics-header p {
+        color: #65758a;
+        margin: 0;
+    }
+
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .metric-card {
+        padding: 20px;
+    }
+
+    .metric-label {
+        color: #65758a;
+        font-size: 14px;
+    }
+
+    .metric-value {
+        display: block;
+        color: #12355b;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .analytics-card {
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .analytics-card h2 {
+        font-size: 19px;
+        margin-bottom: 6px;
+    }
+
+    .chart-subtitle {
+        color: #65758a;
+        margin-bottom: 20px;
+    }
+
+    .monthly-chart {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        align-items: end;
+        min-height: 260px;
+        border-bottom: 1px solid #c3cedb;
+        padding: 12px 4px 0;
+    }
+
+    .month-column {
+        display: flex;
+        min-width: 0;
+        height: 240px;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .month-bars {
+        display: flex;
+        height: 205px;
+        width: 100%;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 7px;
+    }
+
+    .bar-wrap {
+        display: flex;
+        height: 100%;
+        flex: 0 1 36px;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .bar-value {
+        color: #46586c;
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    .monthly-bar {
+        width: 100%;
+        min-height: 2px;
+        border-radius: 4px 4px 0 0;
+    }
+
+    .received-bar {
+        background: #1b4a7a;
+    }
+
+    .resolved-bar {
+        background: #1f7a4d;
+    }
+
+    .month-label {
+        color: #46586c;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 16px;
+        color: #46586c;
+        font-size: 13px;
+    }
+
+    .legend-swatch {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+        border-radius: 2px;
+        vertical-align: -1px;
+    }
+
+    .status-row {
+        display: grid;
+        grid-template-columns: minmax(125px, 1fr) 3fr auto;
+        align-items: center;
+        gap: 12px;
+        margin: 12px 0;
+    }
+
+    .status-label {
+        color: #46586c;
+    }
+
+    .status-track {
+        height: 12px;
+        overflow: hidden;
+        background: #eef3f8;
+        border-radius: 8px;
+    }
+
+    .status-fill {
+        height: 100%;
+        background: #ff9933;
+        border-radius: inherit;
+    }
+
+    .status-count {
+        min-width: 28px;
+        color: #12355b;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    @media (max-width: 650px) {
+        .metric-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-card {
+            padding: 18px;
+        }
+
+        .monthly-chart {
+            gap: 4px;
+        }
+
+        .month-bars {
+            gap: 3px;
+        }
+
+        .bar-wrap {
+            flex-basis: 27px;
+        }
+
+        .status-row {
+            grid-template-columns: minmax(95px, 1fr) 2fr auto;
+            gap: 8px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<main class="analytics-page">
+    <header class="analytics-header">
+        <h1>Complaint Analytics</h1>
+        <p>System-wide complaint volume and resolution trends.</p>
+    </header>
+
+    <section class="metric-grid" aria-label="Complaint summary">
+        <article class="metric-card">
+            <span class="metric-label">All complaints</span>
+            <strong class="metric-value">{{ total_complaints }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">Resolved</span>
+            <strong class="metric-value">{{ resolved_complaints }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">Not yet resolved</span>
+            <strong class="metric-value">{{ open_complaints }}</strong>
+        </article>
+    </section>
+
+    <section class="analytics-card" aria-labelledby="monthly-chart-title">
+        <h2 id="monthly-chart-title">Complaints received and resolved</h2>
+        <p class="chart-subtitle">Monthly totals for the latest five calendar months.</p>
+
+        <div class="monthly-chart" role="img" aria-label="Bar chart comparing complaints received and resolved each month">
+            {% for month in months %}
+                <div class="month-column">
+                    <div class="month-bars">
+                        <div class="bar-wrap">
+                            <span class="bar-value">{{ month.received }}</span>
+                            <div
+                                class="monthly-bar received-bar"
+                                style="height: {{ month.received_height }}%;"
+                                title="{{ month.received }} received"
+                            ></div>
+                        </div>
+                        <div class="bar-wrap">
+                            <span class="bar-value">{{ month.resolved }}</span>
+                            <div
+                                class="monthly-bar resolved-bar"
+                                style="height: {{ month.resolved_height }}%;"
+                                title="{{ month.resolved }} resolved"
+                            ></div>
+                        </div>
+                    </div>
+                    <span class="month-label">{{ month.label }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="chart-legend" aria-hidden="true">
+            <span><i class="legend-swatch received-bar"></i>Received</span>
+            <span><i class="legend-swatch resolved-bar"></i>Resolved</span>
+        </div>
+    </section>
+
+    <section class="analytics-card" aria-labelledby="status-chart-title">
+        <h2 id="status-chart-title">Complaints by current status</h2>
+        <p class="chart-subtitle">All complaints grouped by their current workflow status.</p>
+
+        {% for item in status_counts %}
+            <div class="status-row">
+                <span class="status-label">{{ item.label }}</span>
+                <div
+                    class="status-track"
+                    role="img"
+                    aria-label="{{ item.label }}: {{ item.count }}"
+                >
+                    <div class="status-fill" style="width: {{ item.width }}%;"></div>
+                </div>
+                <span class="status-count">{{ item.count }}</span>
+            </div>
+        {% endfor %}
+    </section>
+
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+</main>
+{% endblock %}

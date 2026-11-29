@@ -28,11 +28,13 @@ class CustomUserAdmin(UserAdmin):
         "first_name",
         "last_name",
         "role",
+        "department",
         "is_active",
     )
 
     list_filter = (
         "role",
+        "department",
         "is_active",
         "is_staff",
         "is_superuser",
@@ -51,6 +53,7 @@ class CustomUserAdmin(UserAdmin):
             {
                 "fields": (
                     "role",
+                    "department",
                     "phone",
                 ),
             },
@@ -64,6 +67,7 @@ class CustomUserAdmin(UserAdmin):
                 "fields": (
                     "email",
                     "role",
+                    "department",
                     "phone",
                 ),
             },

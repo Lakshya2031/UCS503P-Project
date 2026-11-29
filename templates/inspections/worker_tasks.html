@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-2">My Assigned Work</h2>
+    <p class="text-muted">Complete the assigned task and upload evidence for Inspector review.</p>
+
+    {% if complaints %}
+        {% for complaint in complaints %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="h5">
+                        <a href="{% url 'inspections:worker_task_detail' complaint.id %}">
+                            Complaint #{{ complaint.id }}
+                        </a>
+                    </h3>
+                    <p><strong>Category:</strong> {{ complaint.category.name }}</p>
+                    <p><strong>Location:</strong> {{ complaint.location.address }}</p>
+                    <p><strong>Status:</strong> {{ complaint.get_status_display }}</p>
+                    <p class="mb-0">{{ complaint.description }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">You have no work waiting for you.</div>
+    {% endif %}
+
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+</div>
+{% endblock %}
