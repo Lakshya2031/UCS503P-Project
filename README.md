@@ -130,7 +130,7 @@ python manage.py test
 ### Deploy to Vercel
 
 1. Push this repository to GitHub and import it in Vercel. Set the Vercel
-   **Root Directory** to `code/code` so Vercel can find `manage.py`,
+   **Root Directory** to `code` so Vercel can find `manage.py`,
    `requirements.txt`, and `vercel.json`.
 2. Create a persistent PostgreSQL database (for example, Neon or Supabase) and
    add these Vercel environment variables for Production:
@@ -141,8 +141,9 @@ python manage.py test
      comma-separated (for example, `https://example.com`).
 3. Deploy from the Vercel dashboard. Vercel detects the Django WSGI app and
    collects static files during the build.
-4. To import the current local records, first export them from `code/code`
-   while using the local SQLite settings:
+4. To import the current local records, open the Django app directory (`code`
+   inside the repository) and export them while using the local SQLite
+   settings:
 
    ```powershell
    python manage.py dumpdata --natural-foreign --natural-primary `
@@ -160,9 +161,10 @@ python manage.py test
    bucket and set `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY`,
    `OBJECT_STORAGE_SECRET_KEY`, `OBJECT_STORAGE_ENDPOINT_URL`, and
    `OBJECT_STORAGE_REGION` in Vercel. For AWS S3, use the bucket's region and
-   endpoint, and an IAM access key limited to that bucket. Configure AWS CLI
-   credentials locally without putting them in Git, then from `code/code`
-   upload the existing media using
+   an IAM access key limited to that bucket. Leave
+   `OBJECT_STORAGE_ENDPOINT_URL` unset for standard AWS S3. Configure AWS CLI
+   credentials locally without putting them in Git, then from the Django app
+   directory upload the existing media using
    `aws s3 sync ..\\media\\ s3://YOUR_BUCKET_NAME/`. This preserves the
    `complaints/`, `inspections/`, and `work_submissions/` object keys stored in
    the database; database export alone does not transfer file contents.
