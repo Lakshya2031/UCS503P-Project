@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 
@@ -12,14 +13,45 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY
 # ---------------------------------------------------------
 
-SECRET_KEY = "django-insecure-development-key-change-later"
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-development-key-change-later",
+)
 
-DEBUG = True
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG",
+    "false" if os.environ.get("VERCEL") else "true",
+).lower() in {"1", "true", "yes", "on"}
+
+VERCEL_HOSTS = [
+    os.environ[name]
+    for name in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+    if os.environ.get(name)
+]
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
+] + VERCEL_HOSTS + [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
 ]
+
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{host}"
+    for host in VERCEL_HOSTS
+] + [
+    origin.strip()
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "",
+    ).split(",")
+    if origin.strip()
+]
+
+if not DEBUG and SECRET_KEY.startswith("django-insecure-"):
+    raise RuntimeError("Set DJANGO_SECRET_KEY to a private production secret.")
 
 
 # ---------------------------------------------------------
@@ -102,12 +134,27 @@ ASGI_APPLICATION = "config.asgi.application"
 # DATABASE
 # ---------------------------------------------------------
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=not DEBUG,
+        ),
     }
-}
+elif DEBUG:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR.parent / "db.sqlite3",
+        }
+    }
+else:
+    raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database.")
 
 
 # ---------------------------------------------------------
@@ -159,11 +206,13 @@ USE_TZ = True
 # STATIC FILES
 # ---------------------------------------------------------
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # ---------------------------------------------------------
@@ -173,6 +222,34 @@ STATICFILES_DIRS = [
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+
+OBJECT_STORAGE_BUCKET = os.environ.get("OBJECT_STORAGE_BUCKET")
+
+if OBJECT_STORAGE_BUCKET:
+    INSTALLED_APPS += ["storages"]
+    storage_options = {
+        "bucket_name": OBJECT_STORAGE_BUCKET,
+        "access_key": os.environ["OBJECT_STORAGE_ACCESS_KEY"],
+        "secret_key": os.environ["OBJECT_STORAGE_SECRET_KEY"],
+        "querystring_auth": True,
+        "file_overwrite": False,
+    }
+
+    if os.environ.get("OBJECT_STORAGE_ENDPOINT_URL"):
+        storage_options["endpoint_url"] = os.environ["OBJECT_STORAGE_ENDPOINT_URL"]
+
+    if os.environ.get("OBJECT_STORAGE_REGION"):
+        storage_options["region_name"] = os.environ["OBJECT_STORAGE_REGION"]
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": storage_options,
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 
 # ---------------------------------------------------------

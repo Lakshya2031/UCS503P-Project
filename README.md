@@ -83,7 +83,7 @@ Install the project's runtime packages and initialize the local database:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install Django djangorestframework
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py create_roles
 ```
@@ -120,12 +120,53 @@ python manage.py test
 
 - The checked-in settings use SQLite, `DEBUG = True`, local-only allowed hosts,
   and a development-only Django secret key. These defaults are for local
-  development, **not production**. Before deploying, configure a private
-  `SECRET_KEY`, disable debug mode, set the correct allowed hosts, and review
-  Django's deployment security checklist.
+  development, **not production**. Production requires a private
+  `DJANGO_SECRET_KEY` and a persistent PostgreSQL `DATABASE_URL`.
 - Uploaded complaint, inspection, and work evidence is stored under the
   project's media directory during local development.
 - Reverse geocoding requires an internet connection and is subject to the
   OpenStreetMap Nominatim usage policy.
-- `requirements.txt` is currently empty; install Django and Django REST
-  Framework with the commands above.
+
+### Deploy to Vercel
+
+1. Push this repository to GitHub and import it in Vercel. Set the Vercel
+   **Root Directory** to `code/code` so Vercel can find `manage.py`,
+   `requirements.txt`, and `vercel.json`.
+2. Create a persistent PostgreSQL database (for example, Neon or Supabase) and
+   add these Vercel environment variables for Production:
+   - `DJANGO_SECRET_KEY`: a newly generated, private Django secret.
+   - `DATABASE_URL`: the database provider's PostgreSQL connection URL.
+   - `DJANGO_ALLOWED_HOSTS`: any custom domain hostnames, comma-separated.
+   - `DJANGO_CSRF_TRUSTED_ORIGINS`: full HTTPS origins for custom domains,
+     comma-separated (for example, `https://example.com`).
+3. Deploy from the Vercel dashboard. Vercel detects the Django WSGI app and
+   collects static files during the build.
+4. To import the current local records, first export them from `code/code`
+   while using the local SQLite settings:
+
+   ```powershell
+   python manage.py dumpdata --natural-foreign --natural-primary `
+     --exclude contenttypes --exclude auth.permission --exclude sessions `
+     --exclude admin.logentry `
+     --indent 2 --output deployment-data.json
+   ```
+
+   Configure the production `DATABASE_URL` in the shell, then run
+   `python manage.py migrate`, `python manage.py loaddata deployment-data.json`,
+   and `python manage.py create_roles`. Verify the imported records before
+   deleting the local export. `deployment-data.json` is ignored by Git because
+   it contains application data.
+5. To persist uploaded evidence, configure an S3-compatible object-storage
+   bucket and set `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY`,
+   `OBJECT_STORAGE_SECRET_KEY`, `OBJECT_STORAGE_ENDPOINT_URL`, and
+   `OBJECT_STORAGE_REGION` in Vercel. For AWS S3, use the bucket's region and
+   endpoint, and an IAM access key limited to that bucket. Configure AWS CLI
+   credentials locally without putting them in Git, then from `code/code`
+   upload the existing media using
+   `aws s3 sync ..\\media\\ s3://YOUR_BUCKET_NAME/`. This preserves the
+   `complaints/`, `inspections/`, and `work_submissions/` object keys stored in
+   the database; database export alone does not transfer file contents.
+
+Vercel's local filesystem is not persistent. Do not use the SQLite database for
+production, and configure external object storage before relying on uploaded
+complaint or work evidence.
