@@ -135,7 +135,8 @@ python manage.py test
 2. Create a persistent PostgreSQL database (for example, Neon or Supabase) and
    add these Vercel environment variables for Production:
    - `DJANGO_SECRET_KEY`: a newly generated, private Django secret.
-   - `DATABASE_URL`: the database provider's PostgreSQL connection URL.
+   - `DATABASE_URL`: Neon’s pooled PostgreSQL connection URL for the Vercel
+     app. Use Neon’s direct connection URL when running migrations.
    - `DJANGO_ALLOWED_HOSTS`: any custom domain hostnames, comma-separated.
    - `DJANGO_CSRF_TRUSTED_ORIGINS`: full HTTPS origins for custom domains,
      comma-separated (for example, `https://example.com`).
@@ -149,14 +150,14 @@ python manage.py test
    python manage.py dumpdata --natural-foreign --natural-primary `
      --exclude contenttypes --exclude auth.permission --exclude sessions `
      --exclude admin.logentry `
-     --indent 2 --output deployment-data.json
+     --indent 2 --output ..\deployment-data.json
    ```
 
    Configure the production `DATABASE_URL` in the shell, then run
-   `python manage.py migrate`, `python manage.py loaddata deployment-data.json`,
-   and `python manage.py create_roles`. Verify the imported records before
-   deleting the local export. `deployment-data.json` is ignored by Git because
-   it contains application data.
+   `python manage.py migrate`, `python manage.py loaddata
+   ..\deployment-data.json`, and `python manage.py create_roles`. Verify the
+   imported records before deleting the local export. `deployment-data.json`
+   is ignored by Git because it contains application data.
 5. To persist uploaded evidence, configure an S3-compatible object-storage
    bucket and set `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY`,
    `OBJECT_STORAGE_SECRET_KEY`, `OBJECT_STORAGE_ENDPOINT_URL`, and

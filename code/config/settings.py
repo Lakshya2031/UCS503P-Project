@@ -156,6 +156,8 @@ elif DEBUG:
 else:
     raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database.")
 
+DISABLE_SERVER_SIDE_CURSORS = True
+
 
 # ---------------------------------------------------------
 # PASSWORD VALIDATION
